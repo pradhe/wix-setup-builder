@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>User guide - WiX setup builder</title>
+<meta name="description" content="How to use WiX setup builder: make a first Windows installer, release updates, open an existing setup and fix common build errors.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ed,#161412);--card:light-dark(#fff,#211e1b);--ink:light-dark(#1b1815,#f4f0ea);--soft:light-dark(#69625a,#aca399);--line:light-dark(#e0dbd3,#38332e);--fill:light-dark(#e9e4dc,#2e2a26);--red:light-dark(#b8321a,#ff8a70)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--card);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--red)}:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+header b{font-size:22px;letter-spacing:-.01em;line-height:1.15}
+.go{flex:none;background:#b8321a;color:#fff;font-weight:700;font-size:16px;text-decoration:none;border-radius:10px;padding:10px 16px}.go:hover{background:#992812}
+.page{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:80vh}
+nav{background:var(--bg);border-right:1px solid var(--line);padding:24px 12px}nav div{position:sticky;top:24px;display:grid;gap:2px}
+nav a{color:var(--ink);text-decoration:none;font-size:16px;padding:9px 16px;border-radius:10px}nav a:hover{background:var(--fill)}
+main{padding:36px clamp(16px,5vw,72px) 80px;max-width:920px}
+h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:56px 0 10px}h3{font-size:19px;margin:28px 0 6px}
+p,li{max-width:68ch}p{margin:0 0 14px}ol,ul{margin:0 0 16px;padding-left:24px}li{margin-bottom:8px}.lead{color:var(--soft);font-size:19px}
+code,pre{font-family:ui-monospace,Consolas,monospace}code{background:var(--fill);border-radius:5px;padding:2px 5px;font-size:.87em;overflow-wrap:anywhere}
+pre{background:#1b1815;color:#f4f0ea;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.6;overflow-x:auto;margin:0 0 18px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:26px 0 8px}
+.flow li{margin:0;background:var(--bg);border-radius:12px;padding:16px;font-size:15px;line-height:1.4;color:var(--soft)}.flow b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}.flow li:last-child{background:#b8321a;color:#ffe3db}.flow li:last-child b{color:#fff}
+table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500;font-size:15px}td:first-child{font-weight:700;width:34%}
+.key{background:var(--bg);border-radius:12px;padding:18px 20px;margin-top:20px}.key p{margin:0}
+@media(max-width:820px){header{padding:10px 16px}header b{font-size:19px}.page{display:block}nav{border:0;border-bottom:1px solid var(--line);padding:8px 16px;overflow-x:auto;scrollbar-width:none}nav div{display:flex;position:static}nav a{flex:none;padding:9px 12px}
+main{padding-top:26px}h1{font-size:34px}h2{font-size:25px;margin-top:44px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:0}td:first-child{width:auto;margin-bottom:2px}}
+</style></head><body>
+<header><b>WiX setup builder</b><a class="go" href="./">Open the builder</a></header>
+<div class="page"><nav aria-label="Guide sections"><div>
+<a href="#first">First installer</a><a href="#form">The form</a><a href="#release">New version</a><a href="#existing">Existing setup</a><a href="#registry">Registry</a><a href="#scripts">Scripts</a><a href="#files">The files</a><a href="#install">Install and test</a><a href="#problems">Problems</a><a href="#limits">Limits</a></div></nav>
+<main>
+<h1>User guide</h1>
+<p class="lead">Make a Windows installer (.msi) by filling in a form. You don't need to know WiX.</p>
+<ol class="flow"><li><b>Fill in</b>Enter your app's details on the site</li><li><b>Download</b>Get the project as a zip</li><li><b>Add files</b>Copy your app into the folder</li><li><b>Build</b>Run build.cmd to get the .msi</li></ol>
+
+<h2 id="first">Make your first installer</h2>
+<p>You need a Windows PC with the <a href="https://dotnet.microsoft.com/download">.NET SDK</a> and an internet connection for the first build, which downloads WiX.</p>
+<ol><li>Open the builder. Under <b>App</b>, enter the app name, company and version.</li>
+<li>Under <b>Files</b>, enter the main program, such as <code>OrderApp.exe</code>. Leave the folder to pack as <code>publish</code>.</li>
+<li>Under <b>Build</b>, read the WiX terms and accept them.</li>
+<li>Choose <b>Download project</b> and unzip it.</li>
+<li>Create a <code>publish</code> folder beside the unzipped files and copy your app into it.</li>
+<li>Double-click <code>build.cmd</code>. The .msi appears under <code>bin</code>.</li></ol>
+<p>Before you build, the folder should look like this:</p>
+<pre>OrderApp.Setup
+  Package.wxs
+  OrderApp.Setup.wixproj
+  build.cmd
+  license.rtf
+  setup-settings.json
+  publish
+    OrderApp.exe
+    Orders.dll</pre>
+<p>For a .NET app, this command creates the <code>publish</code> folder's contents. Run it in your app's project folder, then copy the result:</p>
+<pre>dotnet publish -c Release -o publish</pre>
+
+<h2 id="form">What each step does</h2>
+<table><thead><tr><th>Step</th><th>What you set</th></tr></thead><tbody>
+<tr><td>App</td><td>Name, company, version and processor. <b>Upgrade IDs</b> can stay empty for a new app.</td></tr>
+<tr><td>Files</td><td>The folder to pack and where it goes on the PC. Every file in the folder is included, so a new DLL needs no change here.</td></tr>
+<tr><td>Shortcuts</td><td>Start menu and desktop shortcuts, and an optional .ico file.</td></tr>
+<tr><td>Screens</td><td>A progress bar only, a licence page, or a licence page and a folder choice.</td></tr>
+<tr><td>Updates</td><td>Whether an older version may replace a newer one.</td></tr>
+<tr><td>Registry</td><td>Values to write to the Windows registry.</td></tr>
+<tr><td>Scripts</td><td>Files to run after install or before uninstall.</td></tr>
+<tr><td>Build</td><td>The WiX terms and WiX version.</td></tr></tbody></table>
+<p>A red dot marks a step that needs attention. Select the message in the preview to go straight to it. <b>Examples</b> fills in a sample desktop app, Unity build or Revit add-in.</p>
+<h3>All users or one user?</h3>
+<table><thead><tr><th>Install to</th><th>Use it when</th></tr></thead><tbody>
+<tr><td>Program Files</td><td>Everyone on the PC uses the app. Installing needs admin rights.</td></tr>
+<tr><td>ProgramData</td><td>Shared files or plug-ins for everyone. Installing needs admin rights.</td></tr>
+<tr><td>Local or Roaming AppData</td><td>Only the person installing uses the app. No admin rights needed.</td></tr></tbody></table>
+<p>Choose once and keep it. Switching later leaves the old version installed.</p>
+
+<h2 id="release">Release a new version</h2>
+<ol><li>Replace the files in <code>publish</code> with the new ones.</li><li>Open a terminal in the project folder and run <code>build.cmd</code> with a higher version:</li></ol>
+<pre>build.cmd 1.0.1</pre>
+<p>The new .msi replaces the old version on users' PCs. If you also need to change settings, choose <b>Open setup</b>, pick <code>setup-settings.json</code>, make the change and download again.</p>
+<table><thead><tr><th>Change</th><th>Raise</th></tr></thead><tbody><tr><td>Bug fix</td><td>1.0.0 to 1.0.1</td></tr><tr><td>New feature</td><td>1.0.1 to 1.1.0</td></tr><tr><td>Big change</td><td>1.1.0 to 2.0.0</td></tr></tbody></table>
+<p>Windows ignores a fourth number, so 1.0.0.1 and 1.0.0.2 count as the same version.</p>
+
+<h2 id="existing">Open a setup you already have</h2>
+<p>Choose <b>Open setup</b> and pick the files. They are read in your browser and are not uploaded.</p>
+<table><thead><tr><th>You have</th><th>Choose</th></tr></thead><tbody>
+<tr><td>WiX project</td><td>The .wxs and .wixproj together, plus any .wxi and .wxl files</td></tr>
+<tr><td>Visual Studio setup project</td><td>The .vdproj</td></tr>
+<tr><td>Any other tool</td><td>The built .msi</td></tr>
+<tr><td>A setup made here</td><td><code>setup-settings.json</code></td></tr></tbody></table>
+<ol><li>Read the list of things that were not carried over.</li><li>Raise the version above the old one.</li><li>Check that <b>Upgrade IDs</b> holds the old UpgradeCode. This is what lets the new installer replace the old one.</li><li>Put the app's current files in the packed folder. They can't be taken out of an old .msi.</li></ol>
+<p>If your WiX project has custom parts, use the tab that ends in <b>(updated)</b>. It keeps your original .wxs and changes only the name, company, version, UpgradeCode and downgrade message.</p>
+
+<h2 id="registry">Add a registry value</h2>
+<p>This example stores a setting that turns on automatic updates:</p>
+<table><thead><tr><th>Field</th><th>Example</th></tr></thead><tbody>
+<tr><td>Hive</td><td>HKLM for all users, HKCU for one user</td></tr><tr><td>Key</td><td><code>Software\Acme\OrderApp</code></td></tr><tr><td>Value name</td><td><code>AutoUpdate</code></td></tr><tr><td>Type</td><td>Number (DWORD)</td></tr><tr><td>Value</td><td><code>1</code></td></tr></tbody></table>
+<p>To store the install folder, choose Text and enter <code>[INSTALLFOLDER]</code>. Values are removed on uninstall.</p>
+
+<h2 id="scripts">Run a script</h2>
+<p>Put the script in the packed folder first, then add its file name. You can use .ps1, .bat, .cmd and .exe files. This <code>setup.ps1</code> creates a data folder:</p>
+<pre>New-Item -ItemType Directory -Force "$env:ProgramData\OrderApp"</pre>
+<ul><li>An all-users install runs the script as the SYSTEM account, with no window. It must not ask questions.</li><li><b>Cancel and undo</b> stops the install if the script fails. <b>Carry on</b> ignores the failure.</li><li>Use a script only for things the form can't do.</li></ul>
+
+<h2 id="files">What the downloaded files are</h2>
+<table><thead><tr><th>File</th><th>Job</th></tr></thead><tbody>
+<tr><td>Package.wxs</td><td>What to install. Required.</td></tr><tr><td>.wixproj</td><td>How to build it. Required.</td></tr><tr><td>build.cmd</td><td>Runs the build with a double-click. Optional.</td></tr><tr><td>license.rtf</td><td>Your licence text. Included when you choose a licence screen.</td></tr><tr><td>setup-settings.json</td><td>Your form answers. Keep it so you can edit the setup later.</td></tr></tbody></table>
+<p>To build without <code>build.cmd</code>, run this in the project folder:</p>
+<pre>dotnet build -c Release</pre>
+
+<h2 id="install">Install and test</h2>
+<p>Test on a spare PC or virtual machine before you send the installer to anyone. Check a fresh install, an update from the previous version and an uninstall.</p>
+<table><thead><tr><th>To do this</th><th>Run</th></tr></thead><tbody>
+<tr><td>Install normally</td><td>Double-click the .msi</td></tr><tr><td>Install silently</td><td><code>msiexec /i OrderApp.Setup.msi /qn</code></td></tr><tr><td>Uninstall</td><td><code>msiexec /x OrderApp.Setup.msi</code></td></tr><tr><td>Save a log</td><td><code>msiexec /i OrderApp.Setup.msi /l*v install.log</code></td></tr></tbody></table>
+<p>A silent all-users install must be run from a terminal opened as administrator.</p>
+
+<h2 id="problems">Fix common problems</h2>
+<table><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Error WIX7015, about the EULA</td><td>Accept the WiX terms under Build and download the project again.</td></tr>
+<tr><td>"Install the .NET SDK first"</td><td>Install the SDK, not only the runtime, then open a new window and retry.</td></tr>
+<tr><td>WixToolset.Sdk can't be found</td><td>The PC can't reach nuget.org. Check the connection, or ask IT if the company network blocks it.</td></tr>
+<tr><td>A file can't be found</td><td>Check that the packed folder is beside Package.wxs and that the main program's name matches exactly.</td></tr>
+<tr><td>Both versions are installed</td><td>The Package ID, UpgradeCode or all-users choice changed. Set them back to match the old installer.</td></tr>
+<tr><td>"A newer version is already installed"</td><td>Raise the version above the installed one, or uninstall that version first.</td></tr>
+<tr><td>"Windows protected your PC"</td><td>The installer isn't signed. Sign it with a code-signing certificate before you share it widely.</td></tr>
+<tr><td>The install stops and undoes itself</td><td>Save a log with the command above and search it for <code>Return value 3</code>. A failing script is a common cause.</td></tr></tbody></table>
+
+<h2 id="limits">Limits</h2>
+<ul><li>The site writes the project files. The .msi itself must be built on Windows.</li><li>It can't create Windows services, environment variables, file types or a setup.exe that installs .NET first.</li><li>Your answers are kept in this browser only. Use <code>setup-settings.json</code> to move them to another device.</li><li>Organisations earning US$10,000 or more a year pay a fee to use WiX. Read the <a href="https://docs.firegiant.com/wix/osmf/">WiX terms</a>.</li></ul>
+<div class="key"><p><b>Simple way to remember:</b> fill in the form, download, add your files, run build.cmd. For an update, change the files and raise the version.</p></div>
+</main></div></body></html>

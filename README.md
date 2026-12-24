@@ -11,6 +11,8 @@ A browser-based form that writes WiX installer projects. Everything runs in the 
 
 ## Use it
 
+See the [user guide](https://pradhe.github.io/wix-setup-builder/guide.html) for full instructions.
+
 1. Open the page and fill in the form, or choose **Open existing setup**.
 2. Download the project zip and unzip it on a Windows PC with the .NET SDK.
 3. Put your app's files in the folder named under **Files**.
