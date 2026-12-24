@@ -38,7 +38,7 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <h2 id="first">Make your first installer</h2>
 <p>You need a Windows PC with the <a href="https://dotnet.microsoft.com/download">.NET SDK</a> and an internet connection for the first build, which downloads WiX.</p>
 <ol><li>Open the builder. Under <b>App</b>, enter the app name, company and version.</li>
-<li>Under <b>Files</b>, enter the main program, such as <code>OrderApp.exe</code>. Leave the folder to pack as <code>publish</code>.</li>
+<li>Under <b>Files</b>, enter the main program, such as <code>OrderApp.exe</code>. The install folder is filled in from your company and app name.</li>
 <li>Under <b>Build</b>, read the WiX terms and accept them.</li>
 <li>Choose <b>Download project</b> and unzip it.</li>
 <li>Copy your app into the empty <code>publish</code> folder inside it.</li>
@@ -48,7 +48,6 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
   Package.wxs
   OrderApp.Setup.wixproj
   build.cmd
-  license.rtf
   setup-settings.json
   publish
     OrderApp.exe
@@ -66,7 +65,7 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <tr><td>Registry</td><td>Values to write to the Windows registry.</td></tr>
 <tr><td>Scripts</td><td>Files to run after install or before uninstall.</td></tr>
 <tr><td>Build</td><td>The WiX terms, the download button and the steps to follow on your PC.</td></tr></tbody></table>
-<p>A red dot marks a step that needs attention. Select the message in the preview to go straight to it. <b>Examples</b> fills in a sample desktop app, Unity build or Revit add-in.</p>
+<p>A red dot marks a step that needs attention. Select the message in the preview to go straight to it. Grey text in a field is only a hint and is never used. <b>Examples</b> fills in a sample desktop app, Unity build or Revit add-in, or clears the form.</p>
 <h3>All users or one user?</h3>
 <table><thead><tr><th>Install to</th><th>Use it when</th></tr></thead><tbody>
 <tr><td>Program Files</td><td>Everyone on the PC uses the app. Installing needs admin rights.</td></tr>

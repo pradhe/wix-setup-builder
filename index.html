@@ -32,6 +32,7 @@ select{appearance:none;padding-right:34px!important;background-image:linear-grad
 [role=switch]:checked{background:#b8321a}[role=switch]:checked::after{left:21px}
 summary{cursor:pointer;font-weight:500;padding:10px 0}.adv{border-top:1px solid var(--line)}.adv .f{display:block;margin:6px 0 14px}
 .row{gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+::placeholder{color:var(--soft);opacity:.75}
 .link{background:none;color:var(--red);padding:0;justify-self:start}.link:hover{background:none;text-decoration:underline}.add{border:1px dashed var(--soft);background:none}
 
 /* Layout */
@@ -89,11 +90,17 @@ main{display:block;padding:0 16px 104px}.steps{position:sticky;top:0;z-index:2;b
 <script>{
 const $=i=>document.getElementById(i),E=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/\$\(/g,'$$$$(');
-const base={name:'OrderApp',maker:'Acme',version:'1.0.0',id:'',arch:'x64',where:'ProgramFiles6432Folder',path:'Acme\\OrderApp',src:'publish',exe:'OrderApp.exe',skip:'*.pdb',start:true,desk:false,icon:'',ui:'WixUI_InstallDir',lic:'Replace this with your licence text.',policy:'block',msg:'A newer version is already installed.',same:false,reg:[],scr:[],wix:'7.0.0',eula:false,upg:'',imp:null};
-const presets={'Desktop app':{},'Unity build':{name:'SiteViewer',path:'Acme\\SiteViewer',src:'Build',exe:'SiteViewer.exe',skip:'*.pdb, SiteViewer_BurstDebugInformation_DoNotShip\\**',desk:true},'Revit add-in':{name:'WallTools',where:'CommonAppDataFolder',path:'Autodesk\\Revit\\Addins\\2026',exe:'',start:false,ui:''}};
+const base={name:'',maker:'',version:'1.0.0',id:'',arch:'x64',where:'ProgramFiles6432Folder',path:'',src:'publish',exe:'',skip:'*.pdb',start:true,desk:false,icon:'',ui:'',lic:'',policy:'block',msg:'A newer version is already installed.',same:false,reg:[],scr:[],wix:'7.0.0',eula:false,upg:'',imp:null};
+const sample={maker:'Acme',ui:'WixUI_InstallDir',lic:'Sample licence. Replace this with your own text.'};
+const presets={'Empty form':{},'Desktop app':{...sample,name:'OrderApp',path:'Acme\\OrderApp',exe:'OrderApp.exe'},'Unity build':{...sample,name:'SiteViewer',path:'Acme\\SiteViewer',src:'Build',exe:'SiteViewer.exe',skip:'*.pdb, SiteViewer_BurstDebugInformation_DoNotShip\\**',desk:true},'Revit add-in':{name:'WallTools',maker:'Acme',where:'CommonAppDataFolder',path:'Autodesk\\Revit\\Addins\\2026',start:false}};
+/* Grey hints. They are never used as values. */
+const hints={name:'e.g. OrderApp',maker:'e.g. Acme',exe:'e.g. OrderApp.exe',path:'Company\\App',icon:'e.g. app.ico',lic:'Paste your licence text here',key:'Software\\Company\\App',value:'e.g. 1',file:'e.g. setup.ps1',args:'Optional'};
+/* The install folder follows the company and app name */
+const auto=()=>[s.maker,s.name].map(v=>v.replace(/[<>:"|?*\\/]/g,'').replace(/[. ]+$/,'').trim()).filter(Boolean).join('\\');
+const setField=(k,v)=>{const was=auto();s[k]=v;if(k!='name'&&k!='maker')return;const now=auto();if(!s.path||s.path==was)s.path=now;for(const r of s.reg)if(!r.key||r.key=='Software\\'+was)r.key=now&&'Software\\'+now};
 const steps=[
 ['App','Name your product and set its version.',[['name','App name'],['maker','Company'],['version','Version'],['bump'],['arch','Processor',,{x64:'64-bit (x64)',x86:'32-bit (x86)',arm64:'ARM64'}],['adv','Upgrade IDs'],['id','Package ID','Leave blank to use Company.App. Never change it after your first release.'],['upg','UpgradeCode','Only when replacing an installer made elsewhere. Used instead of the Package ID.'],['end']]],
-['Files','Everything in one folder is packed, including new DLLs.',[['src','Folder to pack'],['exe','Main program','Leave blank for plug-ins.'],['skip','Files to leave out','Separate with commas.'],['where','Install to',,{ProgramFiles6432Folder:'Program Files (all users)',CommonAppDataFolder:'ProgramData (all users)',LocalAppDataFolder:'Local AppData (one user)',AppDataFolder:'Roaming AppData (one user)'}],['path','Folder on the PC']]],
+['Files','Everything in one folder is packed, including new DLLs.',[['src','Folder to pack'],['exe','Main program','Leave blank for plug-ins.'],['skip','Files to leave out','Separate with commas.'],['where','Install to',,{ProgramFiles6432Folder:'Program Files (all users)',CommonAppDataFolder:'ProgramData (all users)',LocalAppDataFolder:'Local AppData (one user)',AppDataFolder:'Roaming AppData (one user)'}],['path','Folder on the PC','Filled in from your company and app name.']]],
 ['Shortcuts','Give people a quick way to open the app.',[['start','Start menu shortcut',,'check'],['desk','Desktop shortcut',,'check'],['icon','Icon file','Optional path to an .ico file.']]],
 ['Screens','Choose what people see while installing.',[['ui','Installer screens',,{'':'Progress bar only','WixUI_Minimal':'Licence, then install','WixUI_InstallDir':'Licence and choose folder'}],['lic','Licence text',,'area']]],
 ['Updates','Decide what happens when another version is installed.',[['policy','Upgrade policy',,{block:'Replace older, block downgrades',allow:'Replace any version'}],['msg','Message when a downgrade is blocked'],['same','Replace the same version too','Useful while testing.','check']]],
@@ -101,8 +108,8 @@ const steps=[
 ['Scripts','Run a file from your packed folder. All-users installs run it silently as SYSTEM, so it must not ask questions.',[['scr']]],
 ['Build','Download the project here, then make the .msi on your Windows PC.',[['eula','I accept the WiX v7 EULA',,'check'],['link'],['wix','WiX version'],['get']]]];
 const half=new Set(['name','maker','version','src','exe']);
-const rows={reg:{add:'Add registry value',blank:{root:'HKLM',key:'Software\\Acme\\OrderApp',name:'AutoUpdate',type:'integer',value:'1'},f:[['root','Hive',{HKLM:'HKLM (all users)',HKCU:'HKCU (this user)'}],['type','Type',{string:'Text',integer:'Number (DWORD)'}],['key','Key'],['name','Value name'],['value','Value']]},
-scr:{add:'Add script',blank:{file:'setup.ps1',args:'',when:'in',fail:'check'},f:[['file','File'],['args','Arguments'],['when','Run',{in:'After files are installed',un:'Before uninstall'}],['fail','If it fails',{check:'Cancel and undo',ignore:'Carry on'}]]}};
+const rows={reg:{add:'Add registry value',blank:{root:'HKLM',key:'',name:'',type:'string',value:''},f:[['root','Hive',{HKLM:'HKLM (all users)',HKCU:'HKCU (this user)'}],['type','Type',{string:'Text',integer:'Number (DWORD)'}],['key','Key'],['name','Value name'],['value','Value']]},
+scr:{add:'Add script',blank:{file:'',args:'',when:'in',fail:'check'},f:[['file','File'],['args','Arguments'],['when','Run',{in:'After files are installed',un:'Before uninstall'}],['fail','If it fails',{check:'Cancel and undo',ignore:'Carry on'}]]}};
 let s,step=0,tab=0,old={},dl=null;
 const load=o=>{const r={...structuredClone(base)};for(const k in base)if(o&&typeof o[k]===typeof base[k])r[k]=o[k];for(const k in rows)r[k]=Array.isArray(r[k])?r[k].map(v=>{const n={};for(const f in rows[k].blank)n[f]=String(v?.[f]??rows[k].blank[f]);return n}):[];const m=o?.imp;r.imp=m&&typeof m=='object'?{file:String(m.file||''),miss:Array.isArray(m.miss)?m.miss.map(String):[],user:!!m.user,text:String(m.text||''),name:String(m.name||'existing.wxs'),was:Object.fromEntries(['name','maker','version','upg','msg'].map(k=>[k,String(m.was?.[k]??'')]))}:null;return r};
 const slug=v=>v.replace(/[^A-Za-z0-9_-]/g,'')||'App',pid=()=>s.id||slug(s.maker)+'.'+slug(s.name),user=()=>/^(Local)?AppDataFolder$/.test(s.where),clean=v=>v.trim().replace(/\//g,'\\').replace(/^\\+|\\+$/g,'');
@@ -171,10 +178,11 @@ if(!s.name.trim())r.push('Enter an app name.');if(!s.maker.trim())r.push('Enter 
 if(!v||v[1]>255||v[2]>255||v[3]>65535)r.push('Version must look like 1.2.3, up to 255.255.65535.');
 if(s.upg.trim()&&guid(s.upg)!=s.upg.trim().replace(/[{}]/g,'').toUpperCase())r.push('The UpgradeCode must look like 12345678-ABCD-ABCD-ABCD-1234567890AB.');
 if(s.imp){const n=x=>x.split('.').slice(0,3).reduce((a,b)=>a*65536+(+b||0),0),w=s.imp.was.version;if(v&&w&&n(s.version)<=n(w))r.push('Raise the version above '+w+', the one in the setup you opened.');if(s.imp.user!=user())r.push('The old setup installs for '+(s.imp.user?'one user':'all users')+'. Choose the same kind under Files, or the old version stays installed.')}
-if(!dir())r.push('Enter the folder to pack.');if(!clean(s.path))r.push('Enter the folder on the PC.');
+if(!dir())r.push('Enter the folder to pack.');if(s.name.trim()&&s.maker.trim()&&!clean(s.path))r.push('Enter the folder on the PC.');
 if(clean(s.path).split('\\').some(p=>/[<>:"|?*]/.test(p)))r.push('The folder on the PC contains a character Windows does not allow.');
-if((s.start||s.desk)&&!clean(s.exe))r.push('Shortcuts need a main program. Add one under Files, or turn shortcuts off.');
+if((s.start||s.desk)&&!clean(s.exe))r.push('Enter the main program, or turn shortcuts off for a plug-in.');
 if(s.icon.trim()&&!/\.ico$/i.test(s.icon.trim()))r.push('The icon must be an .ico file.');
+if(s.ui&&!s.lic.trim())r.push('Enter your licence text, or choose Progress bar only.');
 if(s.policy=='block'&&!s.msg.trim())r.push('Enter the downgrade message.');
 s.reg.forEach((x,i)=>{if(!clean(x.key))r.push(`Registry value ${i+1} needs a key.`);if(x.type=='integer'&&!/^\d+$/.test(x.value))r.push(`Registry value ${i+1} must be a whole number.`);if(user()&&x.root=='HKLM')r.push(`Registry value ${i+1} uses HKLM, which needs an all-users install.`)});
 s.scr.forEach((x,i)=>{if(!/\.(exe|bat|cmd|ps1)$/i.test(x.file.trim()))r.push(`Script ${i+1} must be an .exe, .bat, .cmd or .ps1.`)});
@@ -325,14 +333,15 @@ const o={eula:s.eula,wix:s.wix};for(const k in r.o)if(r.o[k]!=null)o[k]=r.o[k];
 if(r.user&&!/AppData/.test(o.where||'')){o.where='LocalAppDataFolder';r.miss.push('The old setup is registered for one user, so the new one goes to Local AppData. An all-users setup would leave the old version installed.')}
 const v=(o.version||'').split('.');if(v.length>3)o.version=v.slice(0,3).join('.');
 s=load(o);s.imp={file:f.name,miss:[...new Set(r.miss)],user:!!r.user,text:r.orig?.text||'',name:r.orig?.name||'',was:Object.fromEntries(['name','maker','version','upg','msg'].map(k=>[k,k in r.o?s[k]:'']))};
-if(!r.o.version)s.version='';old={};step=0;tab=0;all()}
+if(!r.o.version)s.version='';if(!s.path)s.path=auto();old={};step=0;tab=0;all()}
 function tree(){const w={ProgramFiles6432Folder:s.arch=='x86'?'C:\\Program Files (x86)':'C:\\Program Files',CommonAppDataFolder:'C:\\ProgramData',LocalAppDataFolder:'AppData\\Local',AppDataFolder:'AppData\\Roaming'}[s.where],e=clean(s.exe),sh=e?[s.start&&'Start menu',s.desk&&'Desktop'].filter(Boolean):[];
 const li=(t,n)=>`<li>${E(t)}${n?` <i>${E(n)}</i>`:''}</li>`;
-let h=`<div class="tree"><h3>Files</h3><ul><li>${E(w)}<ul><li>${E(clean(s.path))}<ul>${e?li(e,'main program'):''}${li('Everything else in '+dir(),s.skip.trim()?'except '+s.skip:'')}</ul></li></ul></li></ul>`;
+if(!s.name.trim()&&!s.maker.trim()&&!e)return'<div class="tree"><h3>Nothing to show yet</h3><p>Enter your app name and company. This fills in as you type.</p></div>';
+let h=`<div class="tree"><h3>Files</h3><ul><li>${E(w)}<ul><li>${E(clean(s.path))||'<i>folder not set</i>'}<ul>${e?li(e,'main program'):''}${li('Everything '+(e?'else ':'')+'in '+dir(),s.skip.trim()?'except '+s.skip:'')}</ul></li></ul></li></ul>`;
 if(sh.length)h+='<h3>Shortcuts</h3><ul>'+sh.map(x=>li(x,s.name)).join('')+'</ul>';
 if(s.reg.length)h+='<h3>Registry</h3><ul>'+s.reg.map(r=>li(r.root+'\\'+clean(r.key),(r.name||'(Default)')+' = '+r.value)).join('')+'</ul>';
 if(s.scr.length)h+='<h3>Scripts</h3><ul>'+s.scr.map(r=>li(r.file,r.when=='un'?'before uninstall':'after files are installed')).join('')+'</ul>';
-return h+`<h3>Installed apps list</h3><ul>${li(s.name+' '+s.version,s.maker)}</ul></div>`}
+return h+`<h3>Installed apps list</h3><ul>${li((s.name||'App name not set')+' '+s.version,s.maker)}</ul></div>`}
 /* The packed folder goes into the zip empty, unless it is a path elsewhere on the PC */
 const inside=()=>/^[^:\\.][^:]*$/.test(dir())&&!dir().includes('..');
 const after=()=>{const d=E(dir()),n=E(proj());return`<section class="after" id="after"><h3>On your Windows PC</h3><ol>
@@ -346,26 +355,26 @@ const after=()=>{const d=E(dir()),n=E(proj());return`<section class="after" id="
 <li><b>Get your installer</b>A folder opens with <code>${n}.msi</code> selected. That is the file you give to users.</li></ol>
 <p class="hint">Stuck on an error? See <a href="guide.html#problems">common problems</a>.</p></section>`};
 /* Which step fixes a given issue */
-const stepOf=t=>[[/^(Enter an app|Enter a company|Version must|The UpgradeCode|Raise)/,0],[/^(Enter the folder|The folder|The old setup)/,1],[/^(Shortcuts|The icon)/,2],[/^Enter the downgrade/,4],[/^Registry/,5],[/^Script/,6]].find(x=>x[0].test(t))?.[1]??7;
-function out(){const q=issues(),bad=new Set(q.map(stepOf)),pt=patched(),fs=[...files(),...(pt?[[s.imp.name+' (updated)',pt.text]]:[])],names=['What gets installed',...fs.map(f=>f[0].endsWith('.wixproj')?'.wixproj':f[0])];
+const stepOf=t=>[[/^(Enter an app|Enter a company|Version must|The UpgradeCode|Raise)/,0],[/^(Enter the folder|Enter the main|The folder|The old setup)/,1],[/^The icon/,2],[/^Enter your licence/,3],[/^Enter the downgrade/,4],[/^Registry/,5],[/^Script/,6]].find(x=>x[0].test(t))?.[1]??7;
+function out(){$('err').hidden=true;if($('f-id'))$('f-id').placeholder=s.name.trim()&&s.maker.trim()?slug(s.maker)+'.'+slug(s.name):'Company.App';const q=issues(),bad=new Set(q.map(stepOf)),pt=patched(),fs=[...files(),...(pt?[[s.imp.name+' (updated)',pt.text]]:[])],names=['What gets installed',...fs.map(f=>f[0].endsWith('.wixproj')?'.wixproj':f[0])];
 if(tab>=names.length)tab=0;const isOld=pt&&tab==fs.length;
 $('steps').innerHTML=steps.map((x,i)=>`<button role="tab" id="s${i}" data-s="${i}" aria-selected="${i==step}">${x[0]}${bad.has(i)?'<i class="dot" title="Needs attention"></i>':''}</button>`).join('');
 const cur=$('s'+step),nav=$('steps');nav.scrollLeft=cur.offsetLeft-(nav.clientWidth-cur.offsetWidth)/2;
 $('old').hidden=!s.imp;if(s.imp){const w=[...s.imp.miss,...(pt?.warn||[])],n=w.length;$('oldt').textContent=`Opened ${s.imp.file}${n?`, ${n} thing${n>1?'s':''} to check`:''}`;$('oldb').innerHTML=`${pt?'<p>To keep your original file and change only its product details, use the updated tab in the preview.</p>':''}${n?`<p>Not carried over, or needs a look:</p><ul>${w.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}`}
-$('status').innerHTML=q.length?`<b>${q.length} thing${q.length>1?'s':''} to fix</b>${q.map(x=>`<button data-s="${stepOf(x)}">${E(x)}</button>`).join('')}`:'<b>Ready to download</b>';
+$('status').innerHTML=q.length?`<b>${q.length} thing${q.length>1?'s':''} left to do</b>${q.map(x=>`<button data-s="${stepOf(x)}">${E(x)}</button>`).join('')}`:'<b>Ready to download</b>';
 $('tabs').innerHTML=names.map((n,i)=>`<button role="tab" id="t${i}" data-t="${i}" aria-selected="${i==tab}">${E(n)}</button>`).join('');
 $('copy').hidden=!tab;$('zip').textContent=isOld?'Download updated file':'Download project';delete $('zip').dataset.o;
 if(!tab)$('view').innerHTML=tree();else{const t=fs[tab-1][1],o=old[tab];$('view').innerHTML='<pre>'+t.split('\n').map(l=>`<span${o&&!o.includes(l)?' class="new"':''}>${E(l)||' '}</span>`).join('')+'</pre>'}
-fs.forEach((f,i)=>old[i+1]=(pt&&i==fs.length-1?s.imp.text:f[1]).split('\n'));try{localStorage.wixs=JSON.stringify(s)}catch{}}
-const field=(id,l,v,h,k,at,hf)=>k=='check'?`<label class="c"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="checkbox" role="switch" id="${id}" ${at} ${v?'checked':''}></label>`:`<label class="f${hf?' h':''}"><b>${l}</b>${k=='area'?`<textarea id="${id}" ${at}>${E(v)}</textarea>`:k?`<select id="${id}" ${at}>${Object.entries(k).map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`:`<input id="${id}" ${at} value="${E(v)}" autocomplete="off" spellcheck="false">`}${h?`<small>${h}</small>`:''}</label>`;
+fs.forEach((f,i)=>old[i+1]=(pt&&i==fs.length-1?s.imp.text:f[1]).split('\n'));try{localStorage.wixForm=JSON.stringify(s)}catch{}}
+const field=(id,l,v,h,k,at,hf,p='')=>k=='check'?`<label class="c"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="checkbox" role="switch" id="${id}" ${at} ${v?'checked':''}></label>`:`<label class="f${hf?' h':''}"><b>${l}</b>${k=='area'?`<textarea id="${id}" ${at} placeholder="${p}">${E(v)}</textarea>`:k?`<select id="${id}" ${at}>${Object.entries(k).map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`:`<input id="${id}" ${at} placeholder="${p}" value="${E(v)}" autocomplete="off" spellcheck="false">`}${h?`<small>${h}</small>`:''}</label>`;
 function panel(){const[title,intro,fs]=steps[step];
 $('panel').innerHTML=`<h2>${title}</h2><p class="intro">${intro}</p><div class="grid">`+fs.map(([k,l,h,t])=>{
 if(k=='bump')return'<div class="f h"><b>Raise version</b><div class="seg"><button data-b="2">Fix</button><button data-b="1">Feature</button><button data-b="0">Major</button></div></div>';
 if(k=='adv')return`<details class="adv"${s.id||s.upg?' open':''}><summary>${l}</summary>`;if(k=='end')return'</details>';
 if(k=='link')return'<p class="hint">Read the <a href="https://docs.firegiant.com/wix/osmf/">terms</a> first. Organisations earning US$10,000 or more a year pay a maintenance fee.</p>';
 if(k=='get')return'<button class="go" id="zip3">Download project</button>'+after();
-const r=rows[k];if(r)return s[k].map((o,i)=>'<div class="row">'+r.f.map(([f,n,q])=>field(`${k}${i}${f}`,n,o[f],'',q,`data-r="${k}" data-i="${i}" data-f="${f}"`,f!='key')).join('')+`<button class="link" data-del="${k}" data-i="${i}">Remove</button></div>`).join('')+`<button class="add" data-add="${k}">${r.add}</button>`;
-return field('f-'+k,l,s[k],h,t,`data-k="${k}"`,half.has(k))}).join('')+'</div>';
+const r=rows[k];if(r)return s[k].map((o,i)=>'<div class="row">'+r.f.map(([f,n,q])=>field(`${k}${i}${f}`,n,o[f],'',q,`data-r="${k}" data-i="${i}" data-f="${f}"`,f!='key',f=='name'?'e.g. AutoUpdate':hints[f])).join('')+`<button class="link" data-del="${k}" data-i="${i}">Remove</button></div>`).join('')+`<button class="add" data-add="${k}">${r.add}</button>`;
+return field('f-'+k,l,s[k],h,t,`data-k="${k}"`,half.has(k),hints[k])}).join('')+'</div>';
 $('back').style.visibility=step?'visible':'hidden';$('next').hidden=step==steps.length-1;if(step<steps.length-1)$('next').textContent='Next: '+steps[step+1][0]}
 const go=n=>{step=n;show(false);panel();out()};
 const all=()=>{panel();out()};
@@ -374,8 +383,8 @@ const show=v=>{document.body.classList.toggle('pv',v);$('peek').textContent=v?'B
 let last,timer;
 const toast=t=>{$('note').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000)};
 $('starts').insertAdjacentHTML('beforeend',Object.keys(presets).map(k=>`<option>${k}</option>`).join(''));
-$('starts').onchange=e=>{const k=e.target.value;last=s;s=load(presets[k]);s.eula=last.eula;old={};step=0;all();e.target.value='';toast(k+' example loaded.')};
-document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.type=='checkbox'?t.checked:t.value;if(d.k)s[d.k]=v;else if(d.r)s[d.r][d.i][d.f]=v;else return;out()});
+$('starts').onchange=e=>{const k=e.target.value;last=s;s=load(presets[k]);s.eula=last.eula;$('err').hidden=true;old={};step=0;all();e.target.value='';toast(k=='Empty form'?'Form cleared.':k+' example loaded.')};
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.type=='checkbox'?t.checked:t.value;if(d.k)setField(d.k,v);else if(d.r)s[d.r][d.i][d.f]=v;else return;out()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.s){go(+d.s);$('s'+step).focus()}
 else if(b.id=='undo'){s=last;old={};$('toast').hidden=true;all()}
@@ -384,12 +393,13 @@ else if(b.id=='zip2')$('zip').click()
 else if(b.id=='zip3'){tab=0;out();$('zip').click()}
 else if(d.t){tab=+d.t;out();$('t'+tab).focus()}
 else if(d.b){const v=s.version.split('.').map(n=>parseInt(n)||0);while(v.length<3)v.push(0);v[d.b]++;for(let i=+d.b+1;i<3;i++)v[i]=0;s.version=v.slice(0,3).join('.');$('f-version').value=s.version;out()}
-else if(d.add){s[d.add].push({...rows[d.add].blank});all()}
+else if(d.add){s[d.add].push({...rows[d.add].blank,...(d.add=='reg'&&auto()?{key:'Software\\'+auto()}:{})});all()}
 else if(d.del){s[d.del].splice(d.i,1);all()}
 else if(b.id=='next')go(step+1);else if(b.id=='back'&&step)go(step-1);
 else if(b.id=='open')$('file').click();
 else if(b.id=='copy')navigator.clipboard.writeText((files()[tab-1]||[0,patched()?.text])[1]).then(()=>say(b,'Copied'),()=>say(b,'Copy blocked'));
-else if(b.id=='zip')dl.save(tab==4&&s.imp?.text?{filename:slug(s.imp.name.replace(/\.wxs$/i,''))+'-updated.zip',data:zip([[s.imp.name,patched().text]])}:{filename:proj()+'.zip',data:zip()}).then(()=>{say(b,'Saved');if(!s.imp?.text||tab!=4){go(steps.length-1);$('after').scrollIntoView()}},()=>say(b,'Not saved'))});
+else if(b.id=='zip'){const w=tab==4&&s.imp?.text?null:issues().find(x=>stepOf(x)<7);if(w){go(stepOf(w));$('err').textContent='Before you download: '+w;$('err').hidden=false;return}
+dl.save(tab==4&&s.imp?.text?{filename:slug(s.imp.name.replace(/\.wxs$/i,''))+'-updated.zip',data:zip([[s.imp.name,patched().text]])}:{filename:proj()+'.zip',data:zip()}).then(()=>{say(b,'Saved');if(!s.imp?.text||tab!=4){go(steps.length-1);$('after').scrollIntoView()}},()=>say(b,'Not saved'))}});
 const say=(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,1500)};
 const open=async l=>{const was=s;try{await bring(l);last=was;show(false);toast('Setup opened.')}catch(e){$('err').textContent=e instanceof SyntaxError?'That .json file is not a settings file from this page.':e.message;$('err').hidden=false;return}$('err').hidden=true};
 $('file').onchange=async e=>{await open([...e.target.files]);e.target.value=''};
@@ -402,7 +412,7 @@ const H=new Uint8Array(h.buffer),c=new DataView(new ArrayBuffer(14));c.setUint32
 parts.push(new Uint8Array([80,75,3,4]),H,N,D);cen.push(new Uint8Array([80,75,1,2,20,0]),H,new Uint8Array(c.buffer),N);off+=30+N.length+D.length;cs+=46+N.length}
 const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,fs.length,true);z.setUint16(10,fs.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
 return new Blob([...parts,...cen,z],{type:'application/zip'})}
-const boot=d=>{let v=d?.s;if(!v)try{v=JSON.parse(localStorage.wixs)}catch{}s=load(v||{});step=d?.step||0;tab=d?.tab||0;all()};
+const boot=d=>{let v=d?.s;if(!v)try{v=JSON.parse(localStorage.wixForm||localStorage.wixs);if(!localStorage.wixForm&&(v.name=='OrderApp'||v.maker=='Acme'))v=null}catch{}s=load(v||{});step=d?.step||0;tab=d?.tab||0;all()};
 boot();
 dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}};
 }</script></body></html>
