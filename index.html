@@ -95,11 +95,11 @@ main{display:block;padding:0 16px 104px}.steps{position:sticky;top:0;z-index:2;b
 <script>{
 const $=i=>document.getElementById(i),E=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/\$\(/g,'$$$$(');
-const base={name:'',maker:'',version:'1.0.0',id:'',arch:'x64',where:'ProgramFiles6432Folder',path:'',src:'publish',exe:'',skip:'*.pdb',start:true,desk:false,icon:'',ui:'',lic:'',policy:'block',msg:'A newer version is already installed.',same:false,reg:[],scr:[],wix:'7.0.0',eula:false,upg:'',imp:null};
+const base={name:'',maker:'',version:'1.0.0',id:'',arch:'x64',where:'ProgramFiles6432Folder',path:'',src:'publish',exe:'',skip:'*.pdb',start:true,desk:false,icon:'',ui:'',lic:'',policy:'block',msg:'A newer version is already installed.',same:false,reg:[],scr:[],wix:'7.0.1',eula:false,upg:'',imp:null};
 const sample={maker:'Acme',ui:'WixUI_InstallDir',lic:'Sample licence. Replace this with your own text.'};
 const presets={'Empty form':{},'Desktop app':{...sample,name:'OrderApp',path:'Acme\\OrderApp',exe:'OrderApp.exe'},'Unity build':{...sample,name:'SiteViewer',path:'Acme\\SiteViewer',src:'Build',exe:'SiteViewer.exe',skip:'*.pdb, SiteViewer_BurstDebugInformation_DoNotShip\\**',desk:true},'Revit add-in':{name:'WallTools',maker:'Acme',where:'CommonAppDataFolder',path:'Autodesk\\Revit\\Addins\\2026',start:false}};
 /* Grey hints. They are never used as values. */
-const hints={name:'e.g. OrderApp',maker:'e.g. Acme',exe:'e.g. OrderApp.exe',path:'Company\\App',icon:'e.g. app.ico',lic:'Paste your licence text here',key:'Software\\Company\\App',value:'e.g. 1',file:'e.g. setup.ps1',args:'Optional'};
+const hints={name:'e.g. OrderApp',maker:'e.g. Acme',exe:'e.g. OrderApp.exe',path:'Company\\App',icon:'e.g. publish\\app.ico',lic:'Paste your licence text here',key:'Software\\Company\\App',value:'e.g. 1',file:'e.g. setup.ps1',args:'Optional'};
 /* The install folder follows the company and app name */
 const auto=()=>[s.maker,s.name].map(v=>v.replace(/[<>:"|?*\\/]/g,'').replace(/[. ]+$/,'').trim()).filter(Boolean).join('\\');
 /* The app's real files, chosen from disk. Kept in memory only. */
@@ -115,21 +115,21 @@ if(!inside())s.src='publish';
 const ex=packed().map(f=>f.p).filter(p=>/\.exe$/i.test(p)),flat=v=>v.toLowerCase().replace(/[^a-z0-9]/g,''),base=p=>p.split('\\').pop().slice(0,-4);
 if(!s.exe||!has(clean(s.exe)))s.exe=ex.find(p=>s.name&&flat(base(p))==flat(s.name))||ex.find(p=>!p.includes('\\')&&!/^(createdump|UnityCrashHandler\w*|unins\w*)\.exe$/i.test(p))||ex[0]||'';
 all()}
-const setField=(k,v)=>{const was=auto();s[k]=v;if(k!='name'&&k!='maker')return;const now=auto();if(!s.path||s.path==was)s.path=now;for(const r of s.reg)if(!r.key||r.key=='Software\\'+was)r.key=now&&'Software\\'+now};
+const setField=(k,v)=>{const was=auto(),from=dir()+'\\';s[k]=v;if(k=='src'&&s.icon.startsWith(from))s.icon=dir()+'\\'+s.icon.slice(from.length);if(k!='name'&&k!='maker')return;const now=auto();if(!s.path||s.path==was)s.path=now;for(const r of s.reg)if(!r.key||r.key=='Software\\'+was)r.key=now&&'Software\\'+now};
 const steps=[
 ['App','Name your product and set its version.',[['name','App name'],['maker','Company'],['version','Version'],['bump'],['arch','Processor',,{x64:'64-bit (x64)',x86:'32-bit (x86)',arm64:'ARM64'}],['adv','Upgrade IDs'],['id','Package ID','Leave blank to use Company.App. Never change it after your first release.'],['upg','UpgradeCode','Only when replacing an installer made elsewhere. Used instead of the Package ID.'],['end']]],
 ['Files','Choose the folder that holds your finished app. Every file and DLL in it is packed.',[['pick'],['src','Folder to pack'],['exe','Main program','Leave blank for plug-ins.'],['skip','Files to leave out','Separate with commas.'],['where','Install to',,{ProgramFiles6432Folder:'Program Files (all users)',CommonAppDataFolder:'ProgramData (all users)',LocalAppDataFolder:'Local AppData (one user)',AppDataFolder:'Roaming AppData (one user)'}],['path','Folder on the PC','Usually your company, then your app name.']]],
-['Shortcuts','Give people a quick way to open the app.',[['start','Start menu shortcut',,'check'],['desk','Desktop shortcut',,'check'],['icon','Icon file','Optional path to an .ico file.']]],
+['Shortcuts','Give people a quick way to open the app.',[['start','Start menu shortcut',,'check'],['desk','Desktop shortcut',,'check'],['icon','Icon file','Choose your app folder first to pick from a list, or enter a path.']]],
 ['Screens','Choose what people see while installing.',[['ui','Installer screens',,{'':'Progress bar only','WixUI_Minimal':'Licence, then install','WixUI_InstallDir':'Licence and choose folder'}],['lic','Licence text',,'area']]],
 ['Updates','Decide what happens when another version is installed.',[['policy','Upgrade policy',,{block:'Replace older, block downgrades',allow:'Replace any version'}],['msg','Message when a downgrade is blocked'],['same','Replace the same version too','Useful while testing.','check']]],
 ['Registry','Store settings or policy values. They are removed on uninstall.',[['reg']]],
 ['Scripts','Run a file from your packed folder. All-users installs run it silently as SYSTEM, so it must not ask questions.',[['scr']]],
-['Build','Download the project here, then make the .msi on your Windows PC.',[['eula','I accept the WiX v7 EULA',,'check'],['link'],['wix','WiX version'],['get']]]];
+['Build','Download the project here, then make the .msi on your Windows PC.',[['wix','WiX version',,{'7.0.1':'WiX 7 (7.0.1, newest)','6.0.2':'WiX 6 (6.0.2)'}],['eula','I accept the WiX 7 EULA',,'check'],['link'],['get']]]];
 const half=new Set(['name','maker','version','src','exe']);
 const rows={reg:{add:'Add registry value',blank:{root:'HKLM',key:'',name:'',type:'string',value:''},f:[['root','Hive',{HKLM:'HKLM (all users)',HKCU:'HKCU (this user)'}],['type','Type',{string:'Text',integer:'Number (DWORD)'}],['key','Key'],['name','Value name'],['value','Value']]},
 scr:{add:'Add script',blank:{file:'',args:'',when:'in',fail:'check'},f:[['file','File'],['args','Arguments'],['when','Run',{in:'After files are installed',un:'Before uninstall'}],['fail','If it fails',{check:'Cancel and undo',ignore:'Carry on'}]]}};
 let s,step=0,tab=0,old={},dl=null;
-const load=o=>{const r={...structuredClone(base)};for(const k in base)if(o&&typeof o[k]===typeof base[k])r[k]=o[k];for(const k in rows)r[k]=Array.isArray(r[k])?r[k].map(v=>{const n={};for(const f in rows[k].blank)n[f]=String(v?.[f]??rows[k].blank[f]);return n}):[];const m=o?.imp;r.imp=m&&typeof m=='object'?{file:String(m.file||''),miss:Array.isArray(m.miss)?m.miss.map(String):[],user:!!m.user,text:String(m.text||''),name:String(m.name||'existing.wxs'),was:Object.fromEntries(['name','maker','version','upg','msg'].map(k=>[k,String(m.was?.[k]??'')]))}:null;return r};
+const load=o=>{const r={...structuredClone(base)};for(const k in base)if(o&&typeof o[k]===typeof base[k])r[k]=o[k];for(const k in rows)r[k]=Array.isArray(r[k])?r[k].map(v=>{const n={};for(const f in rows[k].blank)n[f]=String(v?.[f]??rows[k].blank[f]);return n}):[];if(r.wix=='7.0.0')r.wix='7.0.1';const m=o?.imp;r.imp=m&&typeof m=='object'?{file:String(m.file||''),miss:Array.isArray(m.miss)?m.miss.map(String):[],user:!!m.user,text:String(m.text||''),name:String(m.name||'existing.wxs'),was:Object.fromEntries(['name','maker','version','upg','msg'].map(k=>[k,String(m.was?.[k]??'')]))}:null;return r};
 const slug=v=>v.replace(/[^A-Za-z0-9_-]/g,'')||'App',pid=()=>s.id||slug(s.maker)+'.'+slug(s.name),user=()=>/^(Local)?AppDataFolder$/.test(s.where),clean=v=>v.trim().replace(/\//g,'\\').replace(/^\\+|\\+$/g,'');
 const dir=()=>s.src.trim().replace(/\//g,'\\').replace(/\\+$/,''),proj=()=>slug(s.name)+'.Setup';
 function skips(){return s.skip.split(',').map(v=>v.trim()).filter(Boolean).map(p=>dir()+'\\'+(/^\*\.[^\\*]+$/.test(p)?'*'+p:p))}
@@ -201,12 +201,13 @@ if(clean(s.path).split('\\').some(p=>/[<>:"|?*]/.test(p)))r.push('The folder on 
 if((s.start||s.desk)&&!clean(s.exe))r.push('Enter the main program, or turn shortcuts off for a plug-in.');
 if(picked&&clean(s.exe)&&!has(clean(s.exe)))r.push('The main program '+clean(s.exe)+' is not in the files you chose.');
 if(picked&&!packed().length)r.push('Every file you chose is left out. Check Files to leave out.');
+if(picked&&s.icon.trim()&&!/^[a-z]:\\/i.test(s.icon.trim())&&!packed().some(f=>(dir()+'\\'+f.p).toLowerCase()==s.icon.trim().toLowerCase()))r.push('The icon '+s.icon.trim()+' is not in the files you chose. Pick one from the list.');
 if(s.icon.trim()&&!/\.ico$/i.test(s.icon.trim()))r.push('The icon must be an .ico file.');
 if(s.ui&&!s.lic.trim())r.push('Enter your licence text, or choose Progress bar only.');
 if(s.policy=='block'&&!s.msg.trim())r.push('Enter the downgrade message.');
 s.reg.forEach((x,i)=>{if(!clean(x.key))r.push(`Registry value ${i+1} needs a key.`);if(x.type=='integer'&&!/^\d+$/.test(x.value))r.push(`Registry value ${i+1} must be a whole number.`);if(user()&&x.root=='HKLM')r.push(`Registry value ${i+1} uses HKLM, which needs an all-users install.`)});
 s.scr.forEach((x,i)=>{if(picked&&clean(x.file)&&!has(clean(x.file)))r.push(`Script ${i+1}, ${clean(x.file)}, is not in the files you chose.`);if(!/\.(exe|bat|cmd|ps1)$/i.test(x.file.trim()))r.push(`Script ${i+1} must be an .exe, .bat, .cmd or .ps1.`)});
-if(!/^\d+\.\d+\.\d+$/.test(s.wix))r.push('WiX version must look like 7.0.0.');else if(+s.wix.split('.')[0]<6)r.push('This page writes files for WiX 6 or later.');else if(/^7\./.test(s.wix)&&!s.eula)r.push('Accept the WiX v7 EULA under Build, or the build will stop.');
+if(!/^\d+\.\d+\.\d+$/.test(s.wix))r.push('WiX version must look like 7.0.0.');else if(+s.wix.split('.')[0]<6)r.push('This page writes files for WiX 6 or later.');else if(/^7\./.test(s.wix)&&!s.eula)r.push('Accept the WiX 7 EULA under Build, or the build will stop.');
 return r}
 /* ---------- Import: every reader returns {o: form fields, got: [], miss: [], user, orig, was} ---------- */
 const PF={ProgramFilesFolder:'ProgramFiles6432Folder',ProgramFiles64Folder:'ProgramFiles6432Folder',ProgramFiles6432Folder:'ProgramFiles6432Folder',CommonAppDataFolder:'CommonAppDataFolder',LocalAppDataFolder:'LocalAppDataFolder',AppDataFolder:'AppDataFolder'};
@@ -342,6 +343,7 @@ if(unknown(raw))return warn.push(`${label} comes from ${raw}. Change it where th
 t=t.slice(0,p)+`"${X(v)}"`+t.slice(p+q[2].length)};
 const main=/<Product\b/.test(hide())?'Product':'Package',W=m.was;
 for(const[k,a,l]of[['name','Name','App name'],['maker','Manufacturer','Company'],['version','Version','Version'],['upg','UpgradeCode','UpgradeCode']])if(s[k]&&s[k]!==W[k])attr(main,a,s[k],l);
+if(s.upg&&s.upg!==W.upg&&main=='Package'){const mt=/<Package\b(?:"[^"]*"|'[^']*'|[^>"'])*>/.exec(hide()),q=mt&&/<Wix\b[^>]*2006\/wi/.test(t)?null:mt&&/\sId\s*=\s*("[^"]*"|'[^']*')/.exec(mt[0]);if(q){const i=mt.index+q.index;t=t.slice(0,i)+t.slice(i+q[0].length)}}
 if(s.policy=='block'&&s.msg!==W.msg)attr('MajorUpgrade','DowngradeErrorMessage',s.msg,'Downgrade message');
 return{text:t,warn}}
 async function bring(list){const fs=[...list],ext=f=>f.name.toLowerCase().split('.').pop(),one=k=>fs.find(f=>ext(f)==k);let r,f;
@@ -397,9 +399,12 @@ function panel(){const[title,intro,fs]=steps[step];
 $('panel').innerHTML=`<h2>${title}</h2><p class="intro">${intro}</p><div class="grid">`+fs.map(([k,l,h,t])=>{
 if(k=='bump')return'<div class="f h"><b>Raise version</b><div class="seg"><button data-b="2">Fix</button><button data-b="1">Feature</button><button data-b="0">Major</button></div></div>';
 if(k=='adv')return`<details class="adv"${s.id||s.upg?' open':''}><summary>${l}</summary>`;if(k=='end')return'</details>';
-if(k=='link')return'<p class="hint">Read the <a href="https://docs.firegiant.com/wix/osmf/">terms</a> first. Organisations earning US$10,000 or more a year pay a maintenance fee.</p>';
+if(k=='wix'&&!t[s.wix])t={...t,[s.wix]:'WiX '+s.wix+' (from your settings)'};
+if(k=='eula'&&!/^7\./.test(s.wix))return'';
+if(k=='link')return`<p class="hint">${/^7\./.test(s.wix)?'Read the <a href="https://docs.firegiant.com/wix/osmf/">terms</a> first. A maintenance fee applies once your projects that use WiX earn US$10,000 a year.':'WiX 6 has no switch to accept, but its <a href="https://docs.firegiant.com/wix/osmf/">terms</a> still apply. A maintenance fee applies if you earn money using it.'}</p>`;
 if(k=='pick'){const l=packed();return`<div class="pick"><p>${picked?`<b>${l.length} file${l.length==1?'':'s'} chosen, ${size(total(l))}</b>${bundled()?'They will be inside the download.':total(l)>=LIMIT?'That is too large to put in the download, so copy them into the folder yourself.':'Copy them into the folder yourself.'}`:'<b>Choose your app\'s folder</b>The files stay on this device and are not uploaded.'}</p><div><button data-pick="dir">${picked?'Choose again':'Choose folder'}</button><button class="link" data-pick="files">or choose files</button></div></div>`}
 if(k=='exe'&&picked){const ex=picked.map(f=>f.p).filter(p=>/\.exe$/i.test(p));t=Object.fromEntries([...(s.exe&&!ex.includes(s.exe)?[[s.exe,s.exe+' (not found)']]:[]),...ex.map(p=>[p,p]),['','None, it is a plug-in']]);h=''}
+if(k=='icon'&&picked){const at=dir()+'\\',l=packed().map(f=>at+f.p).filter(p=>/\.ico$/i.test(p));t={'':l.length?'No icon':'No .ico file in the folder you chose',...Object.fromEntries(l.map(p=>[p,p.slice(at.length)])),...(s.icon&&!l.includes(s.icon)?{[s.icon]:s.icon}:{})};h=''}
 if(k=='get')return'<button class="go" id="zip3">Download project</button>'+after();
 const r=rows[k];if(r)return s[k].map((o,i)=>'<div class="row">'+r.f.map(([f,n,q])=>field(`${k}${i}${f}`,n,o[f],'',q,`data-r="${k}" data-i="${i}" data-f="${f}"`,f!='key',f=='name'?'e.g. AutoUpdate':hints[f])).join('')+`<button class="link" data-del="${k}" data-i="${i}">Remove</button></div>`).join('')+`<button class="add" data-add="${k}">${r.add}</button>`;
 if(k=='path')return field('f-path',l,s.path,h,t,'data-k="path"',false,hints.path)+'<div class="warn" id="pathnote" hidden></div>';
@@ -413,7 +418,7 @@ let last,timer;
 const toast=t=>{$('note').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000)};
 $('starts').insertAdjacentHTML('beforeend',Object.keys(presets).map(k=>`<option>${k}</option>`).join(''));
 $('starts').onchange=e=>{const k=e.target.value;last=s;picked=null;s=load(presets[k]);s.eula=last.eula;$('err').hidden=true;old={};step=0;all();e.target.value='';toast(k=='Empty form'?'Form cleared.':k+' example loaded.')};
-document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.type=='checkbox'?t.checked:t.value;if(d.k)setField(d.k,v);else if(d.r)s[d.r][d.i][d.f]=v;else return;out()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.type=='checkbox'?t.checked:t.value;if(d.k){setField(d.k,v);if(d.k=='wix'){panel();$('f-wix').focus()}}else if(d.r)s[d.r][d.i][d.f]=v;else return;out()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.auto){s.path=auto();all()}
 else if(d.pick)$(d.pick=='dir'?'dir':'some').click()

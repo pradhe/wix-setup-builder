@@ -63,12 +63,12 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <table><thead><tr><th>Step</th><th>What you set</th></tr></thead><tbody>
 <tr><td>App</td><td>Name, company, version and processor. <b>Upgrade IDs</b> can stay empty for a new app.</td></tr>
 <tr><td>Files</td><td>The folder to pack and where it goes on the PC. Every file in the folder is included, so a new DLL needs no change here.</td></tr>
-<tr><td>Shortcuts</td><td>Start menu and desktop shortcuts, and an optional .ico file.</td></tr>
+<tr><td>Shortcuts</td><td>Start menu and desktop shortcuts, and an optional icon from your app folder.</td></tr>
 <tr><td>Screens</td><td>A progress bar only, a licence page, or a licence page and a folder choice.</td></tr>
 <tr><td>Updates</td><td>Whether an older version may replace a newer one.</td></tr>
 <tr><td>Registry</td><td>Values to write to the Windows registry.</td></tr>
 <tr><td>Scripts</td><td>Files to run after install or before uninstall.</td></tr>
-<tr><td>Build</td><td>The WiX terms, the download button and the steps to follow on your PC.</td></tr></tbody></table>
+<tr><td>Build</td><td>WiX 6 or 7, the WiX terms, the download button and the steps to follow on your PC.</td></tr></tbody></table>
 <p>A red dot marks a step that needs attention. Select the message in the preview to go straight to it. Grey text in a field is only a hint and is never used. <b>Examples</b> fills in a sample desktop app, Unity build or Revit add-in, or clears the form.</p>
 <h3>All users or one user?</h3>
 <table><thead><tr><th>Install to</th><th>Use it when</th></tr></thead><tbody>
@@ -129,6 +129,6 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <tr><td>The install stops and undoes itself</td><td>Save a log with the command above and search it for <code>Return value 3</code>. A failing script is a common cause.</td></tr></tbody></table>
 
 <h2 id="limits">Limits</h2>
-<ul><li>Your app's files are not uploaded and not remembered, so choose the folder again after you reload the page.</li><li>The site writes the project files. The .msi itself must be built on Windows.</li><li>It can't create Windows services, environment variables, file types or a setup.exe that installs .NET first.</li><li>Your answers are kept in this browser only. Use <code>setup-settings.json</code> to move them to another device.</li><li>Organisations earning US$10,000 or more a year pay a fee to use WiX. Read the <a href="https://docs.firegiant.com/wix/osmf/">WiX terms</a>.</li></ul>
+<ul><li>Your app's files are not uploaded and not remembered, so choose the folder again after you reload the page.</li><li>The site writes the project files. The .msi itself must be built on Windows.</li><li>It can't create Windows services, environment variables, file types or a setup.exe that installs .NET first.</li><li>Your answers are kept in this browser only. Use <code>setup-settings.json</code> to move them to another device.</li><li>WiX can charge a fee when you earn money with it. The rules differ for WiX 6 and 7, so read the <a href="https://docs.firegiant.com/wix/osmf/">WiX terms</a>.</li></ul>
 <div class="key"><p><b>Simple way to remember:</b> fill in the form, choose your folder, download, run build.cmd. For an update, change the files and raise the version.</p></div>
 </main></div></body></html>

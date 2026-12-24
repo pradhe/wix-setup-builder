@@ -18,7 +18,7 @@ See the [user guide](https://pradhe.github.io/wix-setup-builder/guide.html) for 
 3. Check that your app is in the `publish` folder. It is already there if you used **Choose folder**.
 4. Run `build.cmd`, or `build.cmd 1.0.1` to set a new version. A folder opens with the `.msi` selected.
 
-WiX 7 needs its [EULA](https://docs.firegiant.com/wix/osmf/) accepted before it builds.
+Works with WiX 6 and WiX 7. WiX 7 needs its [EULA](https://docs.firegiant.com/wix/osmf/) accepted before it builds.
 
 ## Not supported yet
 
