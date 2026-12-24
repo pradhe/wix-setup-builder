@@ -33,15 +33,15 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <main>
 <h1>User guide</h1>
 <p class="lead">Make a Windows installer (.msi) by filling in a form. You don't need to know WiX.</p>
-<ol class="flow"><li><b>Fill in</b>Enter your app's details on the site</li><li><b>Download</b>Get the project as a zip</li><li><b>Add files</b>Copy your app into the folder</li><li><b>Build</b>Run build.cmd to get the .msi</li></ol>
+<ol class="flow"><li><b>Fill in</b>Enter your app's details on the site</li><li><b>Download</b>Get the project as a zip</li><li><b>Unzip</b>Your app's files are already inside</li><li><b>Build</b>Run build.cmd to get the .msi</li></ol>
 
 <h2 id="first">Make your first installer</h2>
 <p>You need a Windows PC with the <a href="https://dotnet.microsoft.com/download">.NET SDK</a> and an internet connection for the first build, which downloads WiX.</p>
 <ol><li>Open the builder. Under <b>App</b>, enter the app name, company and version.</li>
-<li>Under <b>Files</b>, enter the main program, such as <code>OrderApp.exe</code>. The install folder is filled in from your company and app name.</li>
+<li>Under <b>Files</b>, select <b>Choose folder</b> and pick the folder that holds your finished app. The preview lists the files, and you can pick the main program from a list.</li>
 <li>Under <b>Build</b>, read the WiX terms and accept them.</li>
 <li>Choose <b>Download project</b> and unzip it.</li>
-<li>Copy your app into the empty <code>publish</code> folder inside it.</li>
+<li>Check the <code>publish</code> folder. Your app is already inside. If you skipped <b>Choose folder</b>, copy your app into it now.</li>
 <li>Double-click <code>build.cmd</code>. A folder opens with your .msi selected.</li></ol>
 <p>Before you build, the folder should look like this:</p>
 <pre>OrderApp.Setup
@@ -52,7 +52,7 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
   publish
     OrderApp.exe
     Orders.dll</pre>
-<p>For a .NET app, this command creates the <code>publish</code> folder's contents. Run it in your app's project folder, then copy the result:</p>
+<p>For a .NET app, this command makes the folder to choose. Run it in your app's project folder:</p>
 <pre>dotnet publish -c Release -o publish</pre>
 
 <h2 id="form">What each step does</h2>
@@ -87,7 +87,7 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <tr><td>Visual Studio setup project</td><td>The .vdproj</td></tr>
 <tr><td>Any other tool</td><td>The built .msi</td></tr>
 <tr><td>A setup made here</td><td><code>setup-settings.json</code></td></tr></tbody></table>
-<ol><li>Read the list of things that were not carried over.</li><li>Raise the version above the old one.</li><li>Check that <b>Upgrade IDs</b> holds the old UpgradeCode. This is what lets the new installer replace the old one.</li><li>Put the app's current files in the packed folder. They can't be taken out of an old .msi.</li></ol>
+<ol><li>Read the list of things that were not carried over.</li><li>Raise the version above the old one.</li><li>Check that <b>Upgrade IDs</b> holds the old UpgradeCode. This is what lets the new installer replace the old one.</li><li>Under <b>Files</b>, choose the folder with the app's current files. They can't be taken out of an old .msi.</li></ol>
 <p>If your WiX project has custom parts, use the tab that ends in <b>(updated)</b>. It keeps your original .wxs and changes only the name, company, version, UpgradeCode and downgrade message.</p>
 
 <h2 id="registry">Add a registry value</h2>
@@ -125,6 +125,6 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <tr><td>The install stops and undoes itself</td><td>Save a log with the command above and search it for <code>Return value 3</code>. A failing script is a common cause.</td></tr></tbody></table>
 
 <h2 id="limits">Limits</h2>
-<ul><li>The site writes the project files. The .msi itself must be built on Windows.</li><li>It can't create Windows services, environment variables, file types or a setup.exe that installs .NET first.</li><li>Your answers are kept in this browser only. Use <code>setup-settings.json</code> to move them to another device.</li><li>Organisations earning US$10,000 or more a year pay a fee to use WiX. Read the <a href="https://docs.firegiant.com/wix/osmf/">WiX terms</a>.</li></ul>
-<div class="key"><p><b>Simple way to remember:</b> fill in the form, download, add your files, run build.cmd. For an update, change the files and raise the version.</p></div>
+<ul><li>Your app's files are not uploaded and not remembered, so choose the folder again after you reload the page.</li><li>The site writes the project files. The .msi itself must be built on Windows.</li><li>It can't create Windows services, environment variables, file types or a setup.exe that installs .NET first.</li><li>Your answers are kept in this browser only. Use <code>setup-settings.json</code> to move them to another device.</li><li>Organisations earning US$10,000 or more a year pay a fee to use WiX. Read the <a href="https://docs.firegiant.com/wix/osmf/">WiX terms</a>.</li></ul>
+<div class="key"><p><b>Simple way to remember:</b> fill in the form, choose your folder, download, run build.cmd. For an update, change the files and raise the version.</p></div>
 </main></div></body></html>

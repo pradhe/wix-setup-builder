@@ -15,7 +15,7 @@ See the [user guide](https://pradhe.github.io/wix-setup-builder/guide.html) for 
 
 1. Open the page and fill in the form, or choose **Open existing setup**.
 2. Download the project zip and unzip it on a Windows PC with the .NET SDK.
-3. Copy your app into the empty folder inside it, such as `publish`.
+3. Check that your app is in the `publish` folder. It is already there if you used **Choose folder**.
 4. Run `build.cmd`, or `build.cmd 1.0.1` to set a new version. A folder opens with the `.msi` selected.
 
 WiX 7 needs its [EULA](https://docs.firegiant.com/wix/osmf/) accepted before it builds.
