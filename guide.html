@@ -3,14 +3,18 @@
 <meta name="description" content="How to use WiX setup builder: make a first Windows installer, release updates, open an existing setup and fix common build errors.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<script src="theme.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f1ed,#161412);--card:light-dark(#fff,#211e1b);--ink:light-dark(#1b1815,#f4f0ea);--soft:light-dark(#69625a,#aca399);--line:light-dark(#e0dbd3,#38332e);--fill:light-dark(#e9e4dc,#2e2a26);--red:light-dark(#b8321a,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
 body{margin:0;background:var(--card);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--red)}:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
 header b{font-size:22px;letter-spacing:-.01em;line-height:1.15}
 .go{flex:none;background:#b8321a;color:#fff;font-weight:700;font-size:16px;text-decoration:none;border-radius:10px;padding:10px 16px}.go:hover{background:#992812}
+#theme{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:10px;background:var(--fill);color:inherit;cursor:pointer;display:grid;place-items:center}#theme:hover{background:var(--line)}#theme svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#theme[data-now=light] .sun,#theme[data-now=dark] .moon{display:none}
+.end{display:flex;gap:8px;align-items:center}
 .page{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:80vh}
 nav{background:var(--bg);border-right:1px solid var(--line);padding:24px 12px}nav div{position:sticky;top:24px;display:grid;gap:2px}
 nav a{color:var(--ink);text-decoration:none;font-size:16px;padding:9px 16px;border-radius:10px}nav a:hover{background:var(--fill)}
@@ -23,11 +27,11 @@ pre{background:#1b1815;color:#f4f0ea;border-radius:12px;padding:16px 18px;font-s
 .flow li{margin:0;background:var(--bg);border-radius:12px;padding:16px;font-size:15px;line-height:1.4;color:var(--soft)}.flow b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}.flow li:last-child{background:#b8321a;color:#ffe3db}.flow li:last-child b{color:#fff}
 table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500;font-size:15px}td:first-child{font-weight:700;width:34%}
 .key{background:var(--bg);border-radius:12px;padding:18px 20px;margin-top:20px}.key p{margin:0}
-@media(max-width:820px){header{padding:10px 16px}header b{font-size:19px}.page{display:block}nav{border:0;border-bottom:1px solid var(--line);padding:8px 16px;overflow-x:auto;scrollbar-width:none}nav div{display:flex;position:static}nav a{flex:none;padding:9px 12px}
+@media(max-width:820px){header{padding:10px 16px}header b{font-size:18px}.go{padding:10px 12px;font-size:15px}main{overflow-wrap:break-word}.flow li{padding:14px 12px}.page{display:block}nav{border:0;border-bottom:1px solid var(--line);padding:8px 16px;overflow-x:auto;scrollbar-width:none}nav div{display:flex;position:static}nav a{flex:none;padding:9px 12px}
 main{padding-top:26px}h1{font-size:34px}h2{font-size:25px;margin-top:44px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}
 thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:0}td:first-child{width:auto;margin-bottom:2px}}
 </style></head><body>
-<header><b>WiX setup builder</b><a class="go" href="./">Open the builder</a></header>
+<header><b>WiX setup builder</b><div class="end"><a class="go" href="index.html">Open builder</a><button id="theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div></header>
 <div class="page"><nav aria-label="Guide sections"><div>
 <a href="#first">First installer</a><a href="#form">The form</a><a href="#release">New version</a><a href="#existing">Existing setup</a><a href="#registry">Registry</a><a href="#scripts">Scripts</a><a href="#files">The files</a><a href="#install">Install and test</a><a href="#problems">Problems</a><a href="#limits">Limits</a></div></nav>
 <main>
