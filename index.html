@@ -52,7 +52,10 @@ summary{cursor:pointer;font-weight:500;padding:10px 0}.adv{border-top:1px solid 
 pre{margin:0;overflow:auto;font:13px/1.65 ui-monospace,Consolas,monospace}pre span{display:block;width:max-content;min-width:100%;padding:0 6px;border-radius:3px}pre .new{background:var(--hit)}
 .tree h3{font-size:15px;margin:20px 0 6px;color:var(--soft);font-weight:500}.tree h3:first-child{margin-top:0}.tree ul{list-style:none;padding:0}.tree ul ul{margin-left:7px;padding-left:16px;border-left:1px solid var(--line)}
 .tree li{padding:4px 0;overflow-wrap:anywhere}.tree i{font-style:normal;color:var(--soft);font-size:14px}
-.how{margin:0 0 14px;padding-left:22px}.how li{margin-bottom:10px}code{background:var(--fill);border-radius:5px;padding:2px 5px;font-size:.9em}
+.after{scroll-margin-top:60px;border-top:1px solid var(--line);margin-top:10px;padding-top:22px}.after h3{font-size:20px;margin-bottom:14px}.after ol{list-style:none;margin:0 0 16px;padding:0;counter-reset:n}
+.after li{counter-increment:n;position:relative;padding:0 0 18px 44px;color:var(--soft)}.after li::before{content:counter(n);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;line-height:30px;text-align:center}
+.after li>b{display:block;color:var(--ink)}.after pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;overflow-x:auto;color:var(--ink)}.after mark{background:var(--hit);color:var(--red);font-weight:700}
+code{background:var(--fill);border-radius:5px;padding:2px 5px;font-size:.9em}
 .bar{display:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#1b1815;color:#fff;border-radius:12px;padding:4px 6px 4px 18px;white-space:nowrap;z-index:3}.toast button{background:none;color:#ff9d86;font-weight:700}
 
@@ -96,7 +99,7 @@ const steps=[
 ['Updates','Decide what happens when another version is installed.',[['policy','Upgrade policy',,{block:'Replace older, block downgrades',allow:'Replace any version'}],['msg','Message when a downgrade is blocked'],['same','Replace the same version too','Useful while testing.','check']]],
 ['Registry','Store settings or policy values. They are removed on uninstall.',[['reg']]],
 ['Scripts','Run a file from your packed folder. All-users installs run it silently as SYSTEM, so it must not ask questions.',[['scr']]],
-['Build','Last check before you download.',[['eula','I accept the WiX v7 EULA',,'check'],['link'],['wix','WiX version']]]];
+['Build','Download the project here, then make the .msi on your Windows PC.',[['eula','I accept the WiX v7 EULA',,'check'],['link'],['wix','WiX version'],['get']]]];
 const half=new Set(['name','maker','version','src','exe']);
 const rows={reg:{add:'Add registry value',blank:{root:'HKLM',key:'Software\\Acme\\OrderApp',name:'AutoUpdate',type:'integer',value:'1'},f:[['root','Hive',{HKLM:'HKLM (all users)',HKCU:'HKCU (this user)'}],['type','Type',{string:'Text',integer:'Number (DWORD)'}],['key','Key'],['name','Value name'],['value','Value']]},
 scr:{add:'Add script',blank:{file:'setup.ps1',args:'',when:'in',fail:'check'},f:[['file','File'],['args','Arguments'],['when','Run',{in:'After files are installed',un:'Before uninstall'}],['fail','If it fails',{check:'Cancel and undo',ignore:'Carry on'}]]}};
@@ -156,7 +159,10 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-for /r bin %%f in (*.msi) do echo Built: %%f
+for /r bin %%f in (*.msi) do (
+  echo Built: %%f
+  explorer /select,"%%f"
+)
 pause`}
 const rtf=t=>'{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Segoe UI;}}\\fs18 '+[...t.replace(/\r/g,'')].flatMap(c=>c=='\n'?['\\par\n']:/[\\{}]/.test(c)?['\\'+c]:c.charCodeAt(0)<128?[c]:c.split('').map(u=>{const n=u.charCodeAt(0);return`\\u${n>32767?n-65536:n}?`})).join('')+'}';
 const files=()=>[['Package.wxs',wxs()],[proj()+'.wixproj',wixproj()],['build.cmd',cmd()]];
@@ -327,18 +333,29 @@ if(sh.length)h+='<h3>Shortcuts</h3><ul>'+sh.map(x=>li(x,s.name)).join('')+'</ul>
 if(s.reg.length)h+='<h3>Registry</h3><ul>'+s.reg.map(r=>li(r.root+'\\'+clean(r.key),(r.name||'(Default)')+' = '+r.value)).join('')+'</ul>';
 if(s.scr.length)h+='<h3>Scripts</h3><ul>'+s.scr.map(r=>li(r.file,r.when=='un'?'before uninstall':'after files are installed')).join('')+'</ul>';
 return h+`<h3>Installed apps list</h3><ul>${li(s.name+' '+s.version,s.maker)}</ul></div>`}
-const howto='<ol class="how"><li>On a Windows PC, install the .NET SDK.</li><li>Unzip the project and put your app\'s files in the folder named under Files.</li><li>Double-click <code>build.cmd</code>. The .msi appears under <code>bin</code>.</li><li>For the next release, run <code>build.cmd 1.0.1</code> with the new version.</li></ol><p class="hint">This page writes the files. The .msi itself has to be built on Windows. See the <a href="guide.html">user guide</a> for help.</p>';
+/* The packed folder goes into the zip empty, unless it is a path elsewhere on the PC */
+const inside=()=>/^[^:\\.][^:]*$/.test(dir())&&!dir().includes('..');
+const after=()=>{const d=E(dir()),n=E(proj());return`<section class="after" id="after"><h3>On your Windows PC</h3><ol>
+<li><b>Install the .NET SDK</b>You need it only once. <a href="https://dotnet.microsoft.com/download">Get it from Microsoft</a>.</li>
+<li><b>Unzip ${n}.zip</b>Right-click the zip and choose Extract All.</li>
+<li>${inside()?`<b>Copy your app into the ${d} folder</b>The folder is already there, and it is empty.`:`<b>Check your app's files</b>They must be in <code>${d||'the folder to pack'}</code>.`}<pre>${n}
+  Package.wxs
+  ${n}.wixproj
+  build.cmd${inside()?`\n<mark>  ${d}\n    ${E(clean(s.exe))||'your files'}   your app goes here</mark>`:''}</pre></li>
+<li><b>Double-click build.cmd</b>The first build takes longer because it downloads WiX.</li>
+<li><b>Get your installer</b>A folder opens with <code>${n}.msi</code> selected. That is the file you give to users.</li></ol>
+<p class="hint">Stuck on an error? See <a href="guide.html#problems">common problems</a>.</p></section>`};
 /* Which step fixes a given issue */
 const stepOf=t=>[[/^(Enter an app|Enter a company|Version must|The UpgradeCode|Raise)/,0],[/^(Enter the folder|The folder|The old setup)/,1],[/^(Shortcuts|The icon)/,2],[/^Enter the downgrade/,4],[/^Registry/,5],[/^Script/,6]].find(x=>x[0].test(t))?.[1]??7;
-function out(){const q=issues(),bad=new Set(q.map(stepOf)),pt=patched(),fs=[...files(),...(pt?[[s.imp.name+' (updated)',pt.text]]:[])],names=['On the PC',...fs.map(f=>f[0].endsWith('.wixproj')?'.wixproj':f[0]),'How to build'];
-if(tab>=names.length)tab=0;const code=tab&&tab<=fs.length,isOld=pt&&tab==fs.length;
+function out(){const q=issues(),bad=new Set(q.map(stepOf)),pt=patched(),fs=[...files(),...(pt?[[s.imp.name+' (updated)',pt.text]]:[])],names=['What gets installed',...fs.map(f=>f[0].endsWith('.wixproj')?'.wixproj':f[0])];
+if(tab>=names.length)tab=0;const isOld=pt&&tab==fs.length;
 $('steps').innerHTML=steps.map((x,i)=>`<button role="tab" id="s${i}" data-s="${i}" aria-selected="${i==step}">${x[0]}${bad.has(i)?'<i class="dot" title="Needs attention"></i>':''}</button>`).join('');
 const cur=$('s'+step),nav=$('steps');nav.scrollLeft=cur.offsetLeft-(nav.clientWidth-cur.offsetWidth)/2;
 $('old').hidden=!s.imp;if(s.imp){const w=[...s.imp.miss,...(pt?.warn||[])],n=w.length;$('oldt').textContent=`Opened ${s.imp.file}${n?`, ${n} thing${n>1?'s':''} to check`:''}`;$('oldb').innerHTML=`${pt?'<p>To keep your original file and change only its product details, use the updated tab in the preview.</p>':''}${n?`<p>Not carried over, or needs a look:</p><ul>${w.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}`}
 $('status').innerHTML=q.length?`<b>${q.length} thing${q.length>1?'s':''} to fix</b>${q.map(x=>`<button data-s="${stepOf(x)}">${E(x)}</button>`).join('')}`:'<b>Ready to download</b>';
 $('tabs').innerHTML=names.map((n,i)=>`<button role="tab" id="t${i}" data-t="${i}" aria-selected="${i==tab}">${E(n)}</button>`).join('');
-$('copy').hidden=!code;$('zip').textContent=isOld?'Download updated file':'Download project';delete $('zip').dataset.o;
-if(!code)$('view').innerHTML=tab?howto:tree();else{const t=fs[tab-1][1],o=old[tab];$('view').innerHTML='<pre>'+t.split('\n').map(l=>`<span${o&&!o.includes(l)?' class="new"':''}>${E(l)||' '}</span>`).join('')+'</pre>'}
+$('copy').hidden=!tab;$('zip').textContent=isOld?'Download updated file':'Download project';delete $('zip').dataset.o;
+if(!tab)$('view').innerHTML=tree();else{const t=fs[tab-1][1],o=old[tab];$('view').innerHTML='<pre>'+t.split('\n').map(l=>`<span${o&&!o.includes(l)?' class="new"':''}>${E(l)||' '}</span>`).join('')+'</pre>'}
 fs.forEach((f,i)=>old[i+1]=(pt&&i==fs.length-1?s.imp.text:f[1]).split('\n'));try{localStorage.wixs=JSON.stringify(s)}catch{}}
 const field=(id,l,v,h,k,at,hf)=>k=='check'?`<label class="c"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="checkbox" role="switch" id="${id}" ${at} ${v?'checked':''}></label>`:`<label class="f${hf?' h':''}"><b>${l}</b>${k=='area'?`<textarea id="${id}" ${at}>${E(v)}</textarea>`:k?`<select id="${id}" ${at}>${Object.entries(k).map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`:`<input id="${id}" ${at} value="${E(v)}" autocomplete="off" spellcheck="false">`}${h?`<small>${h}</small>`:''}</label>`;
 function panel(){const[title,intro,fs]=steps[step];
@@ -346,6 +363,7 @@ $('panel').innerHTML=`<h2>${title}</h2><p class="intro">${intro}</p><div class="
 if(k=='bump')return'<div class="f h"><b>Raise version</b><div class="seg"><button data-b="2">Fix</button><button data-b="1">Feature</button><button data-b="0">Major</button></div></div>';
 if(k=='adv')return`<details class="adv"${s.id||s.upg?' open':''}><summary>${l}</summary>`;if(k=='end')return'</details>';
 if(k=='link')return'<p class="hint">Read the <a href="https://docs.firegiant.com/wix/osmf/">terms</a> first. Organisations earning US$10,000 or more a year pay a maintenance fee.</p>';
+if(k=='get')return'<button class="go" id="zip3">Download project</button>'+after();
 const r=rows[k];if(r)return s[k].map((o,i)=>'<div class="row">'+r.f.map(([f,n,q])=>field(`${k}${i}${f}`,n,o[f],'',q,`data-r="${k}" data-i="${i}" data-f="${f}"`,f!='key')).join('')+`<button class="link" data-del="${k}" data-i="${i}">Remove</button></div>`).join('')+`<button class="add" data-add="${k}">${r.add}</button>`;
 return field('f-'+k,l,s[k],h,t,`data-k="${k}"`,half.has(k))}).join('')+'</div>';
 $('back').style.visibility=step?'visible':'hidden';$('next').hidden=step==steps.length-1;if(step<steps.length-1)$('next').textContent='Next: '+steps[step+1][0]}
@@ -363,6 +381,7 @@ if(d.s){go(+d.s);$('s'+step).focus()}
 else if(b.id=='undo'){s=last;old={};$('toast').hidden=true;all()}
 else if(b.id=='peek')show(!document.body.classList.contains('pv'))
 else if(b.id=='zip2')$('zip').click()
+else if(b.id=='zip3'){tab=0;out();$('zip').click()}
 else if(d.t){tab=+d.t;out();$('t'+tab).focus()}
 else if(d.b){const v=s.version.split('.').map(n=>parseInt(n)||0);while(v.length<3)v.push(0);v[d.b]++;for(let i=+d.b+1;i<3;i++)v[i]=0;s.version=v.slice(0,3).join('.');$('f-version').value=s.version;out()}
 else if(d.add){s[d.add].push({...rows[d.add].blank});all()}
@@ -370,12 +389,12 @@ else if(d.del){s[d.del].splice(d.i,1);all()}
 else if(b.id=='next')go(step+1);else if(b.id=='back'&&step)go(step-1);
 else if(b.id=='open')$('file').click();
 else if(b.id=='copy')navigator.clipboard.writeText((files()[tab-1]||[0,patched()?.text])[1]).then(()=>say(b,'Copied'),()=>say(b,'Copy blocked'));
-else if(b.id=='zip')dl.save(tab==4&&s.imp?.text?{filename:slug(s.imp.name.replace(/\.wxs$/i,''))+'-updated.zip',data:zip([[s.imp.name,patched().text]])}:{filename:proj()+'.zip',data:zip()}).then(()=>say(b,'Saved'),()=>say(b,'Not saved'))});
+else if(b.id=='zip')dl.save(tab==4&&s.imp?.text?{filename:slug(s.imp.name.replace(/\.wxs$/i,''))+'-updated.zip',data:zip([[s.imp.name,patched().text]])}:{filename:proj()+'.zip',data:zip()}).then(()=>{say(b,'Saved');if(!s.imp?.text||tab!=4){go(steps.length-1);$('after').scrollIntoView()}},()=>say(b,'Not saved'))});
 const say=(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,1500)};
 const open=async l=>{const was=s;try{await bring(l);last=was;show(false);toast('Setup opened.')}catch(e){$('err').textContent=e instanceof SyntaxError?'That .json file is not a settings file from this page.':e.message;$('err').hidden=false;return}$('err').hidden=true};
 $('file').onchange=async e=>{await open([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)open([...e.dataTransfer.files])});
-function zip(only){const T=new TextEncoder,crlf=t=>t.replace(/\r?\n/g,'\r\n'),fs=only||[...files().map(([n,t])=>[n,crlf(t)]),...(s.ui?[['license.rtf',rtf(s.lic)]]:[]),['setup-settings.json',JSON.stringify(s,null,2)]];
+function zip(only){const T=new TextEncoder,crlf=t=>t.replace(/\r?\n/g,'\r\n'),fs=only||[...files().map(([n,t])=>[n,crlf(t)]),...(s.ui?[['license.rtf',rtf(s.lic)]]:[]),['setup-settings.json',JSON.stringify(s,null,2)],...(inside()?[[dir().replace(/\\/g,'/')+'/','']]:[])];
 const crc=b=>{let c=-1;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return(c^-1)>>>0};
 const parts=[],cen=[];let off=0,cs=0;
 for(const[n,t]of fs){const N=T.encode(n),D=T.encode(t),h=new DataView(new ArrayBuffer(26));h.setUint16(0,20,true);h.setUint16(2,2048,true);h.setUint16(8,33,true);h.setUint32(10,crc(D),true);h.setUint32(14,D.length,true);h.setUint32(18,D.length,true);h.setUint16(22,N.length,true);

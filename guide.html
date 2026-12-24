@@ -41,8 +41,8 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <li>Under <b>Files</b>, enter the main program, such as <code>OrderApp.exe</code>. Leave the folder to pack as <code>publish</code>.</li>
 <li>Under <b>Build</b>, read the WiX terms and accept them.</li>
 <li>Choose <b>Download project</b> and unzip it.</li>
-<li>Create a <code>publish</code> folder beside the unzipped files and copy your app into it.</li>
-<li>Double-click <code>build.cmd</code>. The .msi appears under <code>bin</code>.</li></ol>
+<li>Copy your app into the empty <code>publish</code> folder inside it.</li>
+<li>Double-click <code>build.cmd</code>. A folder opens with your .msi selected.</li></ol>
 <p>Before you build, the folder should look like this:</p>
 <pre>OrderApp.Setup
   Package.wxs
@@ -65,7 +65,7 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <tr><td>Updates</td><td>Whether an older version may replace a newer one.</td></tr>
 <tr><td>Registry</td><td>Values to write to the Windows registry.</td></tr>
 <tr><td>Scripts</td><td>Files to run after install or before uninstall.</td></tr>
-<tr><td>Build</td><td>The WiX terms and WiX version.</td></tr></tbody></table>
+<tr><td>Build</td><td>The WiX terms, the download button and the steps to follow on your PC.</td></tr></tbody></table>
 <p>A red dot marks a step that needs attention. Select the message in the preview to go straight to it. <b>Examples</b> fills in a sample desktop app, Unity build or Revit add-in.</p>
 <h3>All users or one user?</h3>
 <table><thead><tr><th>Install to</th><th>Use it when</th></tr></thead><tbody>
