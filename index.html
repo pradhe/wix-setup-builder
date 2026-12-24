@@ -4,14 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f1ed,#161412);--card:light-dark(#fff,#211e1b);--ink:light-dark(#1b1815,#f4f0ea);--soft:light-dark(#69625a,#aca399);--line:light-dark(#e0dbd3,#38332e);--fill:light-dark(#e9e4dc,#2e2a26);--red:light-dark(#b8321a,#ff8a70);--hit:light-dark(#fdebe6,#46291f)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ed,#161412);--card:light-dark(#fff,#211e1b);--ink:light-dark(#1b1815,#f4f0ea);--soft:light-dark(#69625a,#aca399);--line:light-dark(#e0dbd3,#38332e);--fill:light-dark(#e9e4dc,#2e2a26);--red:light-dark(#b8321a,#ff8a70);--warn:light-dark(#fdf0cc,#43361a);--hit:light-dark(#fdebe6,#46291f)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul{margin:0}h1{font-size:22px;letter-spacing:-.01em}h2{font-size:28px;line-height:1.1;letter-spacing:-.02em}
 button,input,select,textarea,summary{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--fill);font-weight:500;cursor:pointer}
 button:hover{background:var(--line)}.go{background:#b8321a;color:#fff;font-weight:700}.go:hover{background:#992812}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}a{color:var(--red)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}a{color:inherit;text-underline-offset:3px}
 
 /* Header */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -34,8 +34,8 @@ summary{cursor:pointer;font-weight:500;padding:10px 0}.adv{border-top:1px solid 
 .row{gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 ::placeholder{color:var(--soft);opacity:.75}
 .pick{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;background:var(--card);border:1px dashed var(--soft);border-radius:12px;padding:16px}.pick p{flex:1 1 220px;color:var(--soft);font-size:15px}.pick b{display:block;color:var(--ink);font-size:16px}.pick div{display:flex;gap:14px;align-items:center}.pick button:not(.link){background:var(--ink);color:var(--bg)}.tree summary{padding:0}.tree .link{min-height:32px}
-.reset{margin-top:-12px;min-height:32px;text-align:left}
-.link{background:none;color:var(--red);padding:0;justify-self:start}.link:hover{background:none;text-decoration:underline}.add{border:1px dashed var(--soft);background:none}
+.warn{background:var(--warn);border-radius:10px;padding:10px 14px;margin-top:-8px;font-size:15px;line-height:1.4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.warn span{flex:1 1 200px}.warn button{background:var(--card);font-size:15px;min-height:40px;overflow-wrap:anywhere}
+.link{background:none;padding:0;justify-self:start;text-decoration:underline;text-underline-offset:3px}.link:hover{background:none}.add{border:1px dashed var(--soft);background:none}
 
 /* Layout */
 .steps{scrollbar-width:none}
@@ -57,7 +57,7 @@ pre{margin:0;overflow:auto;font:13px/1.65 ui-monospace,Consolas,monospace}pre sp
 .tree li{padding:4px 0;overflow-wrap:anywhere}.tree i{font-style:normal;color:var(--soft);font-size:14px}
 .after{scroll-margin-top:60px;border-top:1px solid var(--line);margin-top:10px;padding-top:22px}.after h3{font-size:20px;margin-bottom:14px}.after ol{list-style:none;margin:0 0 16px;padding:0;counter-reset:n}
 .after li{counter-increment:n;position:relative;padding:0 0 18px 44px;color:var(--soft)}.after li::before{content:counter(n);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;line-height:30px;text-align:center}
-.after li>b{display:block;color:var(--ink)}.after pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;overflow-x:auto;color:var(--ink)}.after mark{background:var(--hit);color:var(--red);font-weight:700}
+.after li>b{display:block;color:var(--ink)}.after pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;overflow-x:auto;color:var(--ink)}.after mark{background:var(--warn);color:inherit;font-weight:700}
 code{background:var(--fill);border-radius:5px;padding:2px 5px;font-size:.9em}
 .bar{display:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#1b1815;color:#fff;border-radius:12px;padding:4px 6px 4px 18px;white-space:nowrap;z-index:3}.toast button{background:none;color:#ff9d86;font-weight:700}
@@ -115,7 +115,7 @@ all()}
 const setField=(k,v)=>{const was=auto();s[k]=v;if(k!='name'&&k!='maker')return;const now=auto();if(!s.path||s.path==was)s.path=now;for(const r of s.reg)if(!r.key||r.key=='Software\\'+was)r.key=now&&'Software\\'+now};
 const steps=[
 ['App','Name your product and set its version.',[['name','App name'],['maker','Company'],['version','Version'],['bump'],['arch','Processor',,{x64:'64-bit (x64)',x86:'32-bit (x86)',arm64:'ARM64'}],['adv','Upgrade IDs'],['id','Package ID','Leave blank to use Company.App. Never change it after your first release.'],['upg','UpgradeCode','Only when replacing an installer made elsewhere. Used instead of the Package ID.'],['end']]],
-['Files','Choose the folder that holds your finished app. Every file and DLL in it is packed.',[['pick'],['src','Folder to pack'],['exe','Main program','Leave blank for plug-ins.'],['skip','Files to leave out','Separate with commas.'],['where','Install to',,{ProgramFiles6432Folder:'Program Files (all users)',CommonAppDataFolder:'ProgramData (all users)',LocalAppDataFolder:'Local AppData (one user)',AppDataFolder:'Roaming AppData (one user)'}],['path','Folder on the PC','Filled in from your company and app name.']]],
+['Files','Choose the folder that holds your finished app. Every file and DLL in it is packed.',[['pick'],['src','Folder to pack'],['exe','Main program','Leave blank for plug-ins.'],['skip','Files to leave out','Separate with commas.'],['where','Install to',,{ProgramFiles6432Folder:'Program Files (all users)',CommonAppDataFolder:'ProgramData (all users)',LocalAppDataFolder:'Local AppData (one user)',AppDataFolder:'Roaming AppData (one user)'}],['path','Folder on the PC','Usually your company, then your app name.']]],
 ['Shortcuts','Give people a quick way to open the app.',[['start','Start menu shortcut',,'check'],['desk','Desktop shortcut',,'check'],['icon','Icon file','Optional path to an .ico file.']]],
 ['Screens','Choose what people see while installing.',[['ui','Installer screens',,{'':'Progress bar only','WixUI_Minimal':'Licence, then install','WixUI_InstallDir':'Licence and choose folder'}],['lic','Licence text',,'area']]],
 ['Updates','Decide what happens when another version is installed.',[['policy','Upgrade policy',,{block:'Replace older, block downgrades',allow:'Replace any version'}],['msg','Message when a downgrade is blocked'],['same','Replace the same version too','Useful while testing.','check']]],
@@ -378,7 +378,8 @@ ${bundled()?'':`<li>${inside()?`<b>Copy your app into the ${d} folder</b>The fol
 <p class="hint">Stuck on an error? See <a href="guide.html#problems">common problems</a>.</p></section>`};
 /* Which step fixes a given issue */
 const stepOf=t=>[[/^(Enter an app|Enter a company|Version must|The UpgradeCode|Raise)/,0],[/^(Enter the folder|Enter the main|The main|Every file|The folder|The old setup)/,1],[/^The icon/,2],[/^Enter your licence/,3],[/^Enter the downgrade/,4],[/^Registry/,5],[/^Script/,6]].find(x=>x[0].test(t))?.[1]??7;
-function out(){$('err').hidden=true;if($('f-id'))$('f-id').placeholder=s.name.trim()&&s.maker.trim()?slug(s.maker)+'.'+slug(s.name):'Company.App';const q=issues(),bad=new Set(q.map(stepOf)),pt=patched(),fs=[...files(),...(pt?[[s.imp.name+' (updated)',pt.text]]:[])],names=['What gets installed',...fs.map(f=>f[0].endsWith('.wixproj')?'.wixproj':f[0])];
+function out(){$('err').hidden=true;const pn=$('pathnote');if(pn){pn.hidden=!auto()||!clean(s.path)||clean(s.path)==auto();if(!pn.hidden)pn.innerHTML=`<span>This is different from your company and app name. That is fine if you meant it.</span><button data-auto="1">Use ${E(auto())}</button>`}
+if($('f-id'))$('f-id').placeholder=s.name.trim()&&s.maker.trim()?slug(s.maker)+'.'+slug(s.name):'Company.App';const q=issues(),bad=new Set(q.map(stepOf)),pt=patched(),fs=[...files(),...(pt?[[s.imp.name+' (updated)',pt.text]]:[])],names=['What gets installed',...fs.map(f=>f[0].endsWith('.wixproj')?'.wixproj':f[0])];
 if(tab>=names.length)tab=0;const isOld=pt&&tab==fs.length;
 $('steps').innerHTML=steps.map((x,i)=>`<button role="tab" id="s${i}" data-s="${i}" aria-selected="${i==step}">${x[0]}${bad.has(i)?'<i class="dot" title="Needs attention"></i>':''}</button>`).join('');
 const cur=$('s'+step),nav=$('steps');nav.scrollLeft=cur.offsetLeft-(nav.clientWidth-cur.offsetWidth)/2;
@@ -398,7 +399,7 @@ if(k=='pick'){const l=packed();return`<div class="pick"><p>${picked?`<b>${l.leng
 if(k=='exe'&&picked){const ex=picked.map(f=>f.p).filter(p=>/\.exe$/i.test(p));t=Object.fromEntries([...(s.exe&&!ex.includes(s.exe)?[[s.exe,s.exe+' (not found)']]:[]),...ex.map(p=>[p,p]),['','None, it is a plug-in']]);h=''}
 if(k=='get')return'<button class="go" id="zip3">Download project</button>'+after();
 const r=rows[k];if(r)return s[k].map((o,i)=>'<div class="row">'+r.f.map(([f,n,q])=>field(`${k}${i}${f}`,n,o[f],'',q,`data-r="${k}" data-i="${i}" data-f="${f}"`,f!='key',f=='name'?'e.g. AutoUpdate':hints[f])).join('')+`<button class="link" data-del="${k}" data-i="${i}">Remove</button></div>`).join('')+`<button class="add" data-add="${k}">${r.add}</button>`;
-if(k=='path'&&auto()&&s.path!=auto()){h='';return field('f-path',l,s.path,h,t,'data-k="path"',false,hints.path)+`<button class="link reset" data-auto="1">Use ${E(auto())}</button>`}
+if(k=='path')return field('f-path',l,s.path,h,t,'data-k="path"',false,hints.path)+'<div class="warn" id="pathnote" hidden></div>';
 return field('f-'+k,l,s[k],h,t,`data-k="${k}"`,half.has(k),hints[k])}).join('')+'</div>';
 $('back').style.visibility=step?'visible':'hidden';$('next').hidden=step==steps.length-1;if(step<steps.length-1)$('next').textContent='Next: '+steps[step+1][0]}
 const go=n=>{step=n;show(false);panel();out()};
